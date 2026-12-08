@@ -1,0 +1,258 @@
+# Deutsche Übersetzung für Vela: testen und Pull Request stellen
+
+Diese Anleitung gehört zum Branch `i18n-de` in diesem Fork. Sie liegt absichtlich
+in einem eigenen Branch (`i18n-de-notes`), damit sie nicht im Pull Request landet.
+
+**Stand:** Der Branch `i18n-de` besteht aus einem Commit auf `main` (Stand 7. Dezember 2026).
+Er enthält fünf deutsche Übersetzungsdateien mit 2.282 Texten, die Code-Änderungen für
+den Sprachcode `de`, deutsche Namen in zwei `.desktop`-Dateien sowie Doku und Changelog.
+
+**Noch nicht geprüft:** Der Branch wurde weder gebaut noch in einer Vela-Sitzung gestartet.
+Die Schritte 2 bis 4 holen das nach.
+
+## 1. Branch holen
+
+```sh
+git clone https://github.com/erebus04/vela.git
+cd vela
+git switch i18n-de
+```
+
+Falls der Fork schon lokal liegt:
+
+```sh
+git fetch origin
+git switch i18n-de
+git reset --hard origin/i18n-de
+```
+
+## 2. Bauen (Arch, CachyOS, EndeavourOS)
+
+Vela braucht zum Starten eine Grafikkarte mit Vulkan 1.4 und eine x86-64-v3-CPU.
+
+```sh
+sudo pacman -S --needed base-devel git cmake ninja pkgconf wlroots0.20 wayland wayland-protocols \
+    libxkbcommon pixman libinput qt6-base qt6-declarative qt6-svg qt6-wayland qt6-tools qt6-multimedia layer-shell-qt \
+    vulkan-headers vulkan-icd-loader shaderc mesa libdrm freetype2 harfbuzz fontconfig cairo \
+    pam polkit librsvg zlib gtest python python-numpy python-pillow hicolor-icon-theme shared-mime-info xorg-xwayland \
+    pipewire wireplumber systemd-libs xdg-utils
+
+cmake -B build -G Ninja
+cmake --build build
+```
+
+Der Build ist der erste echte Test: Er zeigt, ob die geänderten C++- und QML-Dateien
+übersetzen und ob Qt die fünf `*_de.ts`-Dateien einbettet.
+
+Die Paketliste stammt aus `docs/development.md`. Dort stehen auch die Listen für Fedora und Ubuntu.
+
+## 3. Automatische Prüfungen
+
+### Testsuiten ohne Grafikkarte
+
+```sh
+ctest --test-dir build --output-on-failure -LE 'gpu|rhi|distro-packaging'
+```
+
+Optional auf der eigenen Grafikkarte (dauert länger):
+
+```sh
+ctest --test-dir build --output-on-failure -L '^gpu$'
+```
+
+### Übersetzungsdateien gegen den Quelltext abgleichen
+
+```sh
+cmake --build build --target update_translations
+git status --short
+```
+
+Erwartung:
+
+- An den `*_de.ts`-Dateien ändert sich nichts.
+- Die Warnung `Specified target language 'it' disagrees with existing file's language 'de_DE'`
+  ist harmlos. Sie erscheint auch für Portugiesisch und kommt aus der Build-Konfiguration des Projekts.
+- Die `*_pt.ts`-Dateien ändern sich wahrscheinlich, weil die portugiesische Übersetzung
+  37 Texte hinter dem Quelltext liegt. Diese Änderungen gehören nicht in den Pull Request:
+
+```sh
+git restore '*_pt.ts' '*_it.ts'
+```
+
+Wenn sich doch eine `*_de.ts`-Datei ändert, sind seit dem Erstellen neue Texte dazugekommen.
+Sie stehen dann als `type="unfinished"` in der Datei und müssen noch übersetzt werden.
+
+### Doku und Formatierung
+
+```sh
+python3 scripts/check-docs.py
+bash scripts/format-changed.sh origin/main --diff
+```
+
+Der zweite Befehl braucht `clang-format` in Version 18 (die CI verwendet diese Version).
+Er darf keine Änderungen anzeigen.
+
+## 4. Sichtprüfung im Fenster
+
+Vela läuft als Fenster in der laufenden Wayland-Sitzung, ohne das System zu verändern:
+
+```sh
+XKB_DEFAULT_LAYOUT=de sh scripts/run-nested.sh
+```
+
+- Ohne `XKB_DEFAULT_LAYOUT=de` startet das Skript mit italienischem Tastaturlayout.
+- Das Skript verwendet ein leeres, temporäres Benutzerverzeichnis. Vela startet deshalb mit
+  der Einstellung „Wie das System" und muss bei deutschem System von selbst deutsch erscheinen.
+- Zum Vergleich auf Englisch: `LANG=en_US.UTF-8 XKB_DEFAULT_LAYOUT=de sh scripts/run-nested.sh`
+- Im Fenster gelten Alt-Kombinationen statt Super (Tabelle in `docs/shortcuts.md`).
+- Beenden mit Alt+Umschalt+Esc oder durch Schließen des Fensters.
+
+### Checkliste
+
+| Bereich | Worauf achten |
+|---|---|
+| Sprachwahl | Einstellungen → Zeit und Sprache → Sprache von Vela: „Deutsch" steht in der Liste; Wechsel zu English und zurück wirkt sofort, ohne Neustart |
+| Datum | Uhr und Kalender in der Taskleiste zeigen deutsche Monats- und Wochentagsnamen |
+| Startmenü | Suche, „Alle Apps", Ein/Aus-Menü, Rechtsklick auf eine App |
+| Taskleiste | Rechtsklick auf App-Schaltflächen und auf „Start" (Alt+X im Fenster), Infobereich, Schnelleinstellungen, Benachrichtigungscenter |
+| Datei-Explorer | Befehlsleiste, Rechtsklickmenüs für Datei, Ordner und leeren Bereich, Eigenschaften-Dialog, Löschen-Abfrage |
+| Einstellungen | Jede Seite einmal öffnen; besonders Bildschirm, Sound, Tastatur, Personalisierung, Updates |
+| Tastaturlayouts | Einstellungen → Tastatur → Layouts: Namen der Layouts sind deutsch und alphabetisch sortiert |
+| Sperrbildschirm | Alt+L im Fenster: „Passwort", Hinweis zur Feststelltaste, Meldung bei falschem Passwort |
+| Länge | Abgeschnittene oder überlaufende Texte in Schaltflächen, Menüs und Karten notieren |
+| Tastenkürzel | Menüs per Tastatur öffnen (z. B. Alt+Leertaste für das Fenstermenü, Alt+X für das Menü von „Start"): Dann sind die Kürzel-Buchstaben unterstrichen; doppelt vergebene notieren |
+
+Bekannte Eigenheiten, die kein Fehler der Übersetzung sind:
+
+- Wo Vela Sätze aus Bruchstücken zusammensetzt, erzwingt der Code die englische Wortfolge,
+  zum Beispiel „Endgültig löschen: diese 5 Elemente?".
+- Die Oberfläche von Vela Report bleibt englisch, weil sie keine Übersetzungsaufrufe hat.
+
+### Was im Fenster nicht geht
+
+Der Polkit-Dialog (Benutzerkontensteuerung) lässt sich im Fenster nicht testen, weil die
+Anmeldesitzung dem äußeren Desktop gehört. Dafür braucht es Schritt 5.
+
+## 5. Optional: echte Sitzung
+
+Dieser Schritt installiert Vela als Paket `vela-git` ins System. Ein funktionierender
+Desktop oder eine TTY sollte als Rückweg bereitstehen. Der Befehl stammt aus dem Kopf von
+`packaging/arch/PKGBUILD`; er wurde für diesen Branch nicht ausprobiert.
+
+```sh
+git switch i18n-de
+cd packaging/arch
+VELA_GIT_URL=file:///PFAD/ZUM/vela makepkg -si
+```
+
+Danach abmelden und am Anmeldebildschirm die Sitzung „Vela" wählen. Zusätzlich prüfen:
+
+- Polkit-Dialog: in einem Terminal `pkexec true` ausführen. Titel, Frage, Passwortfeld und
+  die Meldung bei falschem Passwort müssen deutsch sein.
+- Sperrbildschirm mit Super+L.
+- Sprache über `~/.config/vela/vela.conf` mit der Zeile `language=de` erzwingen.
+
+Wieder entfernen:
+
+```sh
+sudo pacman -R vela-git
+```
+
+## 6. Korrekturen einarbeiten
+
+Die Tabelle zum Gegenlesen liegt hier:
+https://claude.ai/artifact/84fz5sLYNqQuKRiZDU6B3L
+
+- Korrekturen in die Spalte „Korrektur" eintragen und Claude bitten, sie in den Branch zu übernehmen, oder
+- direkt in Qt Linguist bearbeiten, zum Beispiel `linguist settings/i18n/vela-settings_de.ts`.
+
+Derselbe Text kommt oft in mehreren Dateien vor (Shell und Einstellungen teilen sich zum
+Beispiel die Bluetooth-Texte). Eine Korrektur muss dann in allen Dateien erfolgen.
+
+Nach jeder Änderung Schritt 3 („Übersetzungsdateien abgleichen") und Schritt 4 wiederholen.
+
+## 7. Commit auf den eigenen Namen umstellen
+
+Der Commit läuft unter der Identität „Claude" und endet mit einer `Co-Authored-By`-Zeile
+und einem Link auf die Claude-Sitzung. Das Projekt verlangt einen DCO-Sign-off des
+Einreichers (siehe `CONTRIBUTING.md`). Den kann nur der Einreicher selbst abgeben.
+
+```sh
+git switch i18n-de
+git commit --amend --reset-author -s
+git push --force-with-lease origin i18n-de
+```
+
+Beim `--amend` öffnet sich die Commit-Nachricht:
+
+- Die Zeile „Not built or run in a Vela session." durch das ersetzen, was tatsächlich getestet wurde.
+- Die beiden letzten Zeilen (`Co-Authored-By` und `Claude-Session`) löschen, wenn sie
+  upstream nicht erscheinen sollen. Das README des Projekts legt den Einsatz von KI offen;
+  ein Hinweis im Pull-Request-Text (siehe unten) ist trotzdem fair.
+
+Falls `main` im Upstream inzwischen weitergelaufen ist, vorher den Fork synchronisieren und
+den Branch neu aufsetzen:
+
+```sh
+git remote add upstream https://github.com/vela-desktop/vela.git
+git fetch upstream
+git rebase upstream/main
+```
+
+Danach Schritt 3 wiederholen, weil neue Texte dazugekommen sein können.
+
+## 8. Pull Request stellen
+
+1. Im Upstream nachsehen, ob schon jemand an Deutsch arbeitet:
+   https://github.com/vela-desktop/vela/issues und https://github.com/vela-desktop/vela/pulls
+2. Pull Request von `erebus04:i18n-de` nach `vela-desktop/vela`, Branch `main`.
+3. Text auf Englisch. Das Projekt will wissen, was sich ändert, warum und wie getestet wurde,
+   getrennt nach bestanden, übersprungen und nicht ausgeführt.
+
+### Vorlage für den Pull-Request-Text
+
+Die Zeilen unter „Testing" an das anpassen, was wirklich gelaufen ist.
+
+```markdown
+## i18n: add German (de) translation
+
+Adds German for the shell, Files, Settings, the lock screen and the authorization
+prompt, following the Brazilian Portuguese contribution (#317).
+
+### What changed
+- Five new files `*/i18n/*_de.ts` with all 2282 messages, informal address ("du")
+  like the Italian translation, terminology close to the German Windows 11 names.
+- `shell/src/language.h`: accept `de` in vela.conf, pick it when the system is in
+  German, German default locale (it fell through to the Italian one).
+- polkit agent: accept `de`, pass `LANG=de_DE.UTF-8` to polkitd.
+- Settings: "Deutsch" in Time & language; German collation for layout names.
+- German names in the Files and Settings desktop entries.
+- Docs and changelog.
+
+### Testing
+- Build on <distro>, <GPU/driver>: passed / not run
+- `ctest -LE 'gpu|rhi|distro-packaging'`: passed / not run
+- GPU suites: passed / skipped / not run
+- `update_translations`: no change to the `_de.ts` files
+- Nested session: language switching, dates, Start, taskbar, Files, Settings,
+  lock screen checked by eye
+- Real session and polkit prompt: checked / not run
+
+### Notes
+- Where the UI builds a sentence from fragments (for example "Permanently delete "
+  + name + "?"), German keeps the English word order. Placeholders would allow a
+  natural order; happy to follow up if wanted.
+- `update_translations` warns that the target language `it` disagrees with the
+  file's language; the same happens for the `_pt.ts` files.
+- The translation was drafted with an AI assistant (Claude) and reviewed by me,
+  a native German speaker.
+```
+
+## Kurzfassung
+
+1. Bauen (Schritt 2).
+2. `ctest` und `update_translations` (Schritt 3).
+3. `XKB_DEFAULT_LAYOUT=de sh scripts/run-nested.sh` und Checkliste durchgehen (Schritt 4).
+4. Korrekturen einarbeiten (Schritt 6).
+5. `git commit --amend --reset-author -s` und pushen (Schritt 7).
+6. Pull Request stellen (Schritt 8).
