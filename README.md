@@ -261,13 +261,10 @@ deshalb erst nach dem Anlegen ergänzen (oder dem Maintainer überlassen, wie be
 
 Der Text ist vollständig ausgefüllt (Stand 11. Dezember 2026) und kann so übernommen werden.
 
-Zum Paket: Die MikOS-Paketquelle enthielt am 11. Dezember um 07:00 Uhr noch
-`mikos-vela 0.3.0.r20261210.0125.g8cae03c.qt6.12.1.m8-1`, gebaut am 10. Dezember aus dem
-damaligen `main` (8cae03c) und dem früheren Stand von `i18n-de` (1d524f1). Deshalb steht im
-Text der Absatz „That package was built on 10 December …". Sobald der Paketbau den neuen
-Stand veröffentlicht hat und das Paket aktualisiert und kurz geprüft ist
-(`cat /usr/share/doc/mikos-vela/STAND` nennt dann dff64a5 und 843f8ee), diesen Absatz
-durch „That package was built from this exact commit on dff64a5." ersetzen.
+Zum Paket: Die MikOS-Paketquelle enthält seit dem 11. Dezember 2026, 07:05 Uhr,
+`mikos-vela 0.3.0.r20261211.0536.gdff64a5.qt6.12.1.m9-1`, gebaut aus `main` (dff64a5) und
+`i18n-de` (843f8ee) – also genau aus dem Commit, der in den Pull Request geht. Ändert sich
+der Commit noch einmal, gilt die Angabe im Text erst wieder nach einem neuen Paketbau.
 
 ```markdown
 ## What and why
@@ -305,11 +302,9 @@ a native German speaker.
 - Installed as a package on that machine: my downstream Arch package `mikos-vela`
   (built by GitHub Actions in erebus04/mikos-repo, PKGBUILD derived from
   `packaging/arch/PKGBUILD`, x86-64-v3, Qt 6.12.1) takes `main` and merges this
-  branch. Logging in to the Vela session and German picked up from the system:
-  passed.
-- That package was built on 10 December from 8cae03c with the previous revision
-  of this branch. The German catalogs and the code changes are the same as in
-  this commit; it differs in comments, docs and the static-analysis ceiling.
+  branch. Built from this exact commit on dff64a5 (package version
+  0.3.0.r20261211.0536.gdff64a5.qt6.12.1.m9). Logging in to the Vela session,
+  German picked up from the system and the points above: passed.
 - `ctest --output-on-failure -LE 'gpu|rhi|distro-packaging'`: passed.
 - GPU suites: not run. Not applicable to the change: it adds catalogs and one
   more accepted language code and does not touch rendering.
