@@ -210,20 +210,64 @@ zu den Sprachen um Deutsch ergänzen. Danach `git add` und `git rebase --continu
 1. Im Upstream nachsehen, ob schon jemand an Deutsch arbeitet:
    https://github.com/vela-desktop/vela/issues und https://github.com/vela-desktop/vela/pulls
 2. Pull Request von `erebus04:i18n-de` nach `vela-desktop/vela`, Branch `main`.
-3. Text auf Englisch. Das Projekt will wissen, was sich ändert, warum und wie getestet wurde,
-   getrennt nach bestanden, übersprungen und nicht ausgeführt.
+3. Text auf Englisch, in der Gliederung der Projektvorlage (`.github/pull_request_template.md`,
+   seit dem 11. Dezember 2026): „What and why", „How it was tested" und die Checkliste.
+   GitHub fügt die Vorlage beim Anlegen des Pull Requests automatisch ein.
+
+### Was das Projekt verlangt
+
+| Anforderung (Quelle: `CONTRIBUTING.md`, PR-Vorlage, `docs/roadmap.md`) | Stand |
+|---|---|
+| Vorhandene Issues und Pull Requests durchsucht | selbst prüfen (Punkt 1) |
+| Pull Request gegen `main`, ein Thema | erfüllt |
+| Code, Kommentare und Commit-Nachricht auf Englisch | erfüllt |
+| Jeder Commit mit Sign-off, Autor und Sign-off stimmen überein | erfüllt |
+| Geänderte C/C++-Zeilen folgen `.clang-format` | geprüft mit `scripts/format-changed.sh` |
+| Statische Analyse: Zahl der Befunde entspricht genau der Obergrenze in `scripts/ci-findings-ceilings.json` | siehe unten |
+| Python-Lint mit Ruff | entfällt, keine Python-Datei geändert |
+| Tests zum geänderten Bereich ausgeführt; bestanden, übersprungen, nicht ausgeführt und nicht anwendbar getrennt angeben | im PR-Text eintragen |
+| Grafikkarte und Treiber nennen oder begründen, warum die GPU-Suiten nicht gelten | im PR-Text eintragen |
+| Zeile unter „Unreleased" in `CHANGELOG.md` | erfüllt |
+| Doku angepasst | erfüllt |
+| Fertige Funktion im passenden Release-Abschnitt von `docs/roadmap.md` eingetragen | siehe unten |
+| Keine Zugangsdaten, persönlichen Pfade oder privaten Logs | geprüft |
+
+**Statische Analyse.** Die CI zählt die Befunde von `qmllint` und lässt den Lauf auch dann
+scheitern, wenn es weniger sind als die eingetragene Obergrenze. Die Änderung an
+`settings/qml/pages/TimeLanguagePage.qml` liest `Prefs.language` zweimal seltener als vorher;
+damit sinkt der Befund `unqualified` rechnerisch von 1940 auf 1938. Die Obergrenze muss im
+selben Commit mit sinken:
+
+```sh
+sed -i 's/"unqualified": 1940/"unqualified": 1938/' scripts/ci-findings-ceilings.json
+```
+
+Die Zahl 1938 ist hergeleitet, nicht in der CI gemessen. Gegenprobe im eigenen Build:
+
+```sh
+LC_ALL=C cmake --build build --target all_qmllint > /tmp/qmllint.log 2>&1
+python3 scripts/ci-findings.py qt --qmllint /tmp/qmllint.log 2>&1 | grep unqualified
+```
+
+Die Zeile zeigt gezählte Befunde und Obergrenze nebeneinander; beide müssen gleich sein.
+Weicht die gezählte Zahl von 1938 ab (zum Beispiel wegen einer anderen Qt-Version als in
+der CI), gilt die Zahl, die der CI-Lauf „Static Analysis" im Pull Request meldet.
+
+**Roadmap.** Unter „0.3 work already merged into `main`" führt das Projekt die fertigen Punkte
+mit Verweis auf den Pull Request. Der Eintrag für Deutsch braucht die PR-Nummer und lässt sich
+deshalb erst nach dem Anlegen ergänzen (oder dem Maintainer überlassen, wie bei Portugiesisch).
 
 ### Vorlage für den Pull-Request-Text
 
-Die Zeilen unter „Testing" an das anpassen, was wirklich gelaufen ist.
+Alles in spitzen Klammern ersetzen und bei „passed / not run" das Zutreffende stehen lassen.
 
 ```markdown
-## i18n: add German (de) translation
+## What and why
 
-Adds German for the shell, Files, Settings, the lock screen and the authorization
-prompt, following the Brazilian Portuguese contribution (#317).
+Vela had no German translation. This adds German (`de`) for the shell, Files,
+Settings, the lock screen and the authorization prompt, following the Brazilian
+Portuguese contribution (#317). There is no issue for it.
 
-### What changed
 - Five new files `*/i18n/*_de.ts` with all 2282 messages, informal address ("du")
   like the Italian translation, terminology close to the German Windows 11 names.
 - `common/src/language.h`: accept `de` in vela.conf, pick it when the system is in
@@ -232,22 +276,39 @@ prompt, following the Brazilian Portuguese contribution (#317).
 - Settings: "Deutsch" in Time & language; German collation for layout names.
 - German names in the Files and Settings desktop entries.
 - Docs, changelog and the comments that list the languages.
+- `scripts/ci-findings-ceilings.json`: qmllint `unqualified` 1940 -> 1938, because
+  the language chooser reads `Prefs.language` twice less.
 
-### Testing
-- Build on <distro>, <GPU/driver>: passed / not run
-- `ctest -LE 'gpu|rhi|distro-packaging'`: passed / not run
-- GPU suites: passed / skipped / not run
-- `update_translations`: no change to the `_de.ts` files
-- Nested session: language switching, dates, Start, taskbar, Files, Settings,
-  lock screen checked by eye
-- Real session and polkit prompt: checked / not run
+Where the UI builds a sentence from fragments (for example "Permanently delete "
++ name + "?"), German keeps the English word order. Placeholders would allow a
+natural order; happy to follow up if wanted.
 
-### Notes
-- Where the UI builds a sentence from fragments (for example "Permanently delete "
-  + name + "?"), German keeps the English word order. Placeholders would allow a
-  natural order; happy to follow up if wanted.
-- The translation was drafted with an AI assistant (Claude) and reviewed by me,
-  a native German speaker.
+The translation was drafted with an AI assistant (Claude), compared string by
+string with the Italian and Brazilian Portuguese catalogs, and reviewed by me,
+a native German speaker.
+
+## How it was tested
+
+- Build on Arch Linux, <Intel GPU model>, Mesa <version>: passed.
+- Vela session on that machine, checked by eye: language follows a German system,
+  switching in Settings > Time & language works live, dates, Start, taskbar,
+  Files, Settings pages, lock screen<, authorization prompt>.
+- `ctest --output-on-failure -LE 'gpu|rhi|distro-packaging'`: passed / not run.
+- GPU suites: not run. Not applicable to the change: it adds catalogs and one
+  more accepted language code and does not touch rendering.
+- `update_translations`: leaves the `_de.ts` files unchanged; `lrelease` reports
+  2282 finished and 0 unfinished messages.
+- `bash scripts/format-changed.sh origin/main --diff`: no changes.
+- No new automated tests: the change is catalog data, as in #317.
+
+## Checklist
+
+- [x] Commits are signed off (`git commit -s`, DCO).
+- [x] Changed C/C++ lines follow `.clang-format` (`bash scripts/format-changed.sh origin/main`).
+- [x] Tests cover the change, or the PR says why they can't.
+- [ ] GPU-affecting: the full AMD and NVIDIA GPU suites passed on the exact candidate commit. (Not GPU-affecting.)
+- [x] User-visible: a line under "Unreleased" in `CHANGELOG.md`.
+- [x] Docs updated where behavior changed.
 ```
 
 ## Kurzfassung
