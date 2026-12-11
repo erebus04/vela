@@ -259,7 +259,7 @@ deshalb erst nach dem Anlegen ergänzen (oder dem Maintainer überlassen, wie be
 
 ### Vorlage für den Pull-Request-Text
 
-Alles in spitzen Klammern ersetzen und bei „passed / not run" das Zutreffende stehen lassen.
+Der Text ist vollständig ausgefüllt (Stand 11. Dezember 2026) und kann so übernommen werden.
 
 ```markdown
 ## What and why
@@ -293,8 +293,11 @@ a native German speaker.
   GT2, 8086:9a49), i915, Mesa 26.3.1: passed.
 - Vela session on that machine, checked by eye: language follows a German system,
   switching in Settings > Time & language works live, dates, Start, taskbar,
-  Files, Settings pages, lock screen<, authorization prompt>.
-- `ctest --output-on-failure -LE 'gpu|rhi|distro-packaging'`: passed / not run.
+  Files, Settings pages, lock screen.
+- Package built from this branch on GitHub and installed on that machine: logging
+  in and the German language tested.
+- `ctest --output-on-failure -LE 'gpu|rhi|distro-packaging'`: passed.
+- Authorization prompt: not run in a session; its catalog compiles and loads.
 - GPU suites: not run. Not applicable to the change: it adds catalogs and one
   more accepted language code and does not touch rendering.
 - `update_translations`: leaves the `_de.ts` files unchanged; `lrelease` reports
