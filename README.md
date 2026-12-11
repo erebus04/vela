@@ -289,7 +289,8 @@ a native German speaker.
 
 ## How it was tested
 
-- Build on Arch Linux, <Intel GPU model>, Mesa <version>: passed.
+- Build on CachyOS (kernel 7.3.8-1-cachyos), Intel Iris Xe Graphics (Tiger Lake-LP
+  GT2, 8086:9a49), i915, Mesa 26.3.1: passed.
 - Vela session on that machine, checked by eye: language follows a German system,
   switching in Settings > Time & language works live, dates, Start, taskbar,
   Files, Settings pages, lock screen<, authorization prompt>.
