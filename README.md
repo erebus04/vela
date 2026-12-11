@@ -3,7 +3,8 @@
 Diese Anleitung gehört zum Branch `i18n-de` in diesem Fork. Sie liegt absichtlich
 in einem eigenen Branch (`i18n-de-notes`), damit sie nicht im Pull Request landet.
 
-**Stand:** Der Branch `i18n-de` besteht aus einem Commit auf `main` (Stand 7. Dezember 2026).
+**Stand:** Der Branch `i18n-de` besteht aus einem Commit auf `main` (Stand 11. Dezember 2026,
+Commit `dff64a5`, nach dem Sync des Forks neu aufgesetzt).
 Er enthält fünf deutsche Übersetzungsdateien mit 2.282 Texten, die Code-Änderungen für
 den Sprachcode `de`, deutsche Namen in zwei `.desktop`-Dateien sowie Doku und Changelog.
 
@@ -70,8 +71,6 @@ git status --short
 Erwartung:
 
 - An den `*_de.ts`-Dateien ändert sich nichts.
-- Die Warnung `Specified target language 'it' disagrees with existing file's language 'de_DE'`
-  ist harmlos. Sie erscheint auch für Portugiesisch und kommt aus der Build-Konfiguration des Projekts.
 - Die `*_pt.ts`-Dateien ändern sich wahrscheinlich, weil die portugiesische Übersetzung
   37 Texte hinter dem Quelltext liegt. Diese Änderungen gehören nicht in den Pull Request:
 
@@ -201,6 +200,11 @@ git rebase upstream/main
 
 Danach Schritt 3 wiederholen, weil neue Texte dazugekommen sein können.
 
+Beim Neuaufsetzen am 11. Dezember 2026 kollidierten nur `CHANGELOG.md` und `README.md`,
+weil beide Seiten dort Zeilen ergänzt hatten. In solchen Fällen beide Fassungen behalten:
+im Changelog den deutschen Eintrag zusätzlich zu den neuen Einträgen, im README den Satz
+zu den Sprachen um Deutsch ergänzen. Danach `git add` und `git rebase --continue`.
+
 ## 8. Pull Request stellen
 
 1. Im Upstream nachsehen, ob schon jemand an Deutsch arbeitet:
@@ -222,12 +226,12 @@ prompt, following the Brazilian Portuguese contribution (#317).
 ### What changed
 - Five new files `*/i18n/*_de.ts` with all 2282 messages, informal address ("du")
   like the Italian translation, terminology close to the German Windows 11 names.
-- `shell/src/language.h`: accept `de` in vela.conf, pick it when the system is in
+- `common/src/language.h`: accept `de` in vela.conf, pick it when the system is in
   German, German default locale (it fell through to the Italian one).
 - polkit agent: accept `de`, pass `LANG=de_DE.UTF-8` to polkitd.
 - Settings: "Deutsch" in Time & language; German collation for layout names.
 - German names in the Files and Settings desktop entries.
-- Docs and changelog.
+- Docs, changelog and the comments that list the languages.
 
 ### Testing
 - Build on <distro>, <GPU/driver>: passed / not run
@@ -242,8 +246,6 @@ prompt, following the Brazilian Portuguese contribution (#317).
 - Where the UI builds a sentence from fragments (for example "Permanently delete "
   + name + "?"), German keeps the English word order. Placeholders would allow a
   natural order; happy to follow up if wanted.
-- `update_translations` warns that the target language `it` disagrees with the
-  file's language; the same happens for the `_pt.ts` files.
 - The translation was drafted with an AI assistant (Claude) and reviewed by me,
   a native German speaker.
 ```
