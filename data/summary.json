@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-17T09:46:11+00:00",
+  "popular_paths": null,
+  "releases": {
+    "asset_count": 0,
+    "by_release": [],
+    "downloads_current_assets": 0,
+    "downloads_observed_maxima": 0,
+    "downloads_since_previous_daily_snapshot": null,
+    "previous_snapshot_date": null,
+    "release_count": 0
+  },
+  "repository": "erebus04/vela",
+  "schema_version": 1,
+  "sources": {
+    "releases": {
+      "last_collected_at": "2026-12-17T09:46:11+00:00",
+      "status": "ok"
+    },
+    "traffic": {
+      "last_collected_at": null,
+      "status": "not_configured"
+    }
+  },
+  "top_referrers": null,
+  "traffic": null
+}
